@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaUz — Inglizcha-O'zbekcha Talaffuz Studiyasi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <i class="fa-solid fa-wave-square"></i>
+                <div>
+                    <h1 id="siteBrandTitle">LinguaUz</h1>
+                    <span>Talaffuz + O'zbekcha Tarjima Studiyasi</span>
+                </div>
+            </div>
+
+            <form id="globalSearchForm" class="search-bar">
+                <input type="text" id="globalSearchInput" placeholder="Inglizcha yoki o'zbekcha so'z yozing (masalan: kitob / book)..." required>
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Topish</button>
+            </form>
+
+            <div class="nav-actions">
+                <div class="accent-switch">
+                    <button id="accentUS" class="accent-btn active" onclick="setAccent('en-US')">🇺🇸 US</button>
+                    <button id="accentUK" class="accent-btn" onclick="setAccent('en-GB')">🇬🇧 UK</button>
+                </div>
+
+                <div class="voice-picker">
+                    <i class="fa-solid fa-headphones-simple"></i>
+                    <select id="voiceSelect" title="Ovozni tanlash" onchange="onVoiceChange()">
+                        <option value="">Ovozlar yuklanmoqda...</option>
+                    </select>
+                    <button type="button" class="btn-test-voice" onclick="testSelectedVoice()" title="Tanlangan ovozni sinash">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+                <span class="saved-badge"><i class="fa-solid fa-bookmark"></i> <strong id="savedCount">0</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="category-bar">
+            <button class="cat-btn active" onclick="selectCategory('top1', this)">Top 1–250 (Asosiy)</button>
+            <button class="cat-btn" onclick="selectCategory('top2', this)">Top 251–500 (Kundalik)</button>
+            <button class="cat-btn" onclick="selectCategory('top3', this)">Top 501–750 (O'rta)</button>
+            <button class="cat-btn" onclick="selectCategory('top4', this)">Top 751–1000+ (Yuqori)</button>
+            <button class="cat-btn" onclick="selectCategory('tricky', this)">Qiyin talaffuz</button>
+            <button class="cat-btn" onclick="selectCategory('saved', this)">Saqlanganlar</button>
+        </div>
+
+        <div class="main-layout">
+            <aside class="word-sidebar">
+                <div class="sidebar-header">
+                    <input type="text" id="filterInput" placeholder="Ro'yxat ichidan qidirish..." oninput="filterWordList()">
+                    <button onclick="pickRandomWord()" title="Tasodifiy so'z"><i class="fa-solid fa-shuffle"></i></button>
+                </div>
+                <div class="word-count-info" id="listCountInfo">Yuklanmoqda...</div>
+                <ul id="wordList" class="word-list"></ul>
+            </aside>
+
+            <section class="studio-panel">
+                <div class="mode-tabs">
+                    <button class="mode-btn active" onclick="switchMode('practice', this)"><i class="fa-solid fa-microphone-lines"></i> Talaffuz va Tarjima</button>
+                    <button class="mode-btn" onclick="switchMode('quiz', this)"><i class="fa-solid fa-headphones"></i> Eshitib Topish</button>
+                    <button class="mode-btn" onclick="switchMode('uz2en', this)"><i class="fa-solid fa-language"></i> O'zbekcha → Inglizcha</button>
+                </div>
+
+                <!-- 1. TALAFFUZ STUDIYASI -->
+                <div id="practiceMode" class="mode-content active">
+                    <div class="word-card">
+                        <div class="word-top">
+                            <span class="pos-tag" id="wordPos">word</span>
+                            <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleSaveWord()" title="Lug'atga saqlash">
+                                <i class="fa-regular fa-bookmark"></i> Saqlash
+                            </button>
+                        </div>
+
+                        <h2 class="main-word" id="displayWord">accomplish</h2>
+                        <div class="uz-translation-banner" id="displayUz">erishmoq, bajarmoq, amalga oshirmoq</div>
+                        <div class="ipa-text" id="displayIpa">/əˈkɑːmplɪʃ/</div>
+
+                        <div class="syllables-box" id="syllablesBox"></div>
+
+                        <div class="audio-controls">
+                            <button class="btn-speak primary" onclick="speakCurrent(1.0)">
+                                <i class="fa-solid fa-volume-high"></i> Tabiiy eshitish (1.0x)
+                            </button>
+                            <button class="btn-speak secondary" onclick="speakCurrent(0.6)">
+                                <i class="fa-solid fa-snail"></i> Sekin eshitish (0.6x)
+                            </button>
+                            <button class="btn-speak secondary" onclick="speakCurrent(0.95, true)">
+                                <i class="fa-solid fa-quote-left"></i> Misol gapni o'qish
+                            </button>
+                        </div>
+
+                        <div class="meaning-box">
+                            <p class="definition" id="displayDef">To succeed in doing or completing something.</p>
+                            <p class="example" id="displayEx">"She accomplished her goal ahead of schedule."</p>
+                        </div>
+
+                        <div class="mic-section">
+                            <button id="micBtn" class="btn-mic" onclick="startSpeechCheck()">
+                                <i class="fa-solid fa-microphone"></i> Mikrofon orqali talaffuzni tekshirish
+                            </button>
+                            <div id="micResult" class="mic-result">Tugmani bosing va so'zni inglizcha aniq ayting.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. ESHITIB TOPISH TESTI -->
+                <div id="quizMode" class="mode-content">
+                    <div class="quiz-card">
+                        <div class="uz-quiz-top">
+                            <span class="pos-tag">Eshitib to'g'ri so'zni tanlang (+1 to'g'ri / -1 xato yoki o'tkazish)</span>
+                            <span class="score-pill">Ball: <strong id="listenQuizScore">0</strong></span>
+                        </div>
+                        <div class="quiz-audio-wrap">
+                            <button class="btn-speak primary large" onclick="playQuizAudio(1.0)">
+                                <i class="fa-solid fa-volume-high"></i> So'zni eshitish
+                            </button>
+                            <button class="btn-speak secondary" onclick="playQuizAudio(0.6)">
+                                <i class="fa-solid fa-ear-listen"></i> Sekin (0.6x)
+                            </button>
+                        </div>
+                        <div id="quizOptions" class="quiz-options"></div>
+                        <p id="quizFeedback" class="quiz-feedback"></p>
+                        <button class="btn-next-quiz" onclick="handleNextListeningQuiz()">Keyingi savol <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- 3. O'ZBEKCHA -> INGLIZCHA VA TALAFFUZ TESTI -->
+                <div id="uz2enMode" class="mode-content">
+                    <div class="quiz-card">
+                        <div class="uz-quiz-top">
+                            <span class="pos-tag">O'zbekcha ma'nosiga qarab inglizchasini toping (+1 / -1)</span>
+                            <span class="score-pill">Ball: <strong id="uzQuizScore">0</strong></span>
+                        </div>
+
+                        <h2 class="uz-prompt-word" id="uzPromptWord">erishmoq, bajarmoq</h2>
+                        <p class="uz-prompt-hint">Variantni tanlang yoki mikrofon orqali inglizcha talaffuz qiling:</p>
+
+                        <div class="uz-speak-answer">
+                            <button id="uzMicBtn" class="btn-mic" onclick="checkUz2EnSpeech()">
+                                <i class="fa-solid fa-microphone"></i> Ovoz bilan javob berish
+                            </button>
+                        </div>
+
+                        <div id="uzQuizOptions" class="quiz-options"></div>
+                        <p id="uzQuizFeedback" class="quiz-feedback"></p>
+
+                        <div class="uz-quiz-actions">
+                            <button class="btn-speak secondary" id="uzListenCorrectBtn" onclick="speakUzTarget()" style="display: none;">
+                                <i class="fa-solid fa-volume-high"></i> Talaffuzini eshitish
+                            </button>
+                            <button class="btn-next-quiz" onclick="handleNextUz2EnQuiz()">Keyingi so'z <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
